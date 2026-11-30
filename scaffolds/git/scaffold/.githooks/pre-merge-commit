@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuses merge commits on main. Promotions and hotfixes reach main through a pull
+# request on the host. The user may bypass deliberately with --no-verify. Agents must not.
+
+if [ "$(git symbolic-ref --short -q HEAD)" = main ]; then
+  echo "pre-merge-commit: merges into main happen through a pull request." >&2
+  exit 1
+fi
+exit 0

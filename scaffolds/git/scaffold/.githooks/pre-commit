@@ -1,0 +1,23 @@
+#!/bin/sh
+# Refuses commits on main and commits that stage secret files.
+# The user may bypass deliberately with --no-verify. Agents must not.
+
+branch=$(git symbolic-ref --short -q HEAD)
+if [ "$branch" = main ]; then
+  echo "pre-commit: commits on main are not allowed. Commit on a task branch." >&2
+  exit 1
+fi
+
+secrets=$(git diff --cached --name-only --diff-filter=ACMR \
+  | grep -E '(^|/)\.env(\..+)?$|\.pem$|\.key$|(^|/)id_(rsa|ecdsa|ed25519)$' \
+  | grep -vE '(^|/)\.env\.(example|sample|template|dist)$')
+if [ -n "$secrets" ]; then
+  echo "pre-commit: these staged files look like secrets. Unstage them:" >&2
+  printf '  %s\n' $secrets >&2
+  exit 1
+fi
+
+# Project checks (project): run the integration branch checks here, for example:
+# uv run ruff check . || exit 1
+
+exit 0

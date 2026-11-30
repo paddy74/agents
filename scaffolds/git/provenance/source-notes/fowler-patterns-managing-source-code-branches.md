@@ -1,0 +1,9 @@
+# Martin Fowler: "Patterns for Managing Source Code Branches"
+- Address: https://martinfowler.com/articles/branching-patterns.html
+- Publication date: completed 2020-05-28.
+- Verification: from research report; matches prior knowledge.
+- Claims: Integrate branches frequently and focus on a healthy mainline. A broken mainline is the top priority to fix. The commit build should be fast (about ten minutes).
+- Summary: Practitioner synthesis supporting a healthy mainline and frequent integration.
+- Authority: high. Widely cited practitioner reference.
+- Additional claims (read directly 2026-11-28): Release-ready mainline works best with frequent integration; a release remains a business decision. Maturity branch (for example production or staging) receives code once ready, and tags can do the same job. Environment branches, meaning commits that reconfigure the product per environment, are a classic anti-pattern; prefer one executable with configuration outside source control. Git Flow is described as develop as the mainline and master as the production maturity branch, designed for several live versions. Team integration branch suits a sub-team needing a different integration frequency or stricter health standards. Future branch is a rare last resort for invasive changes, kept short. Alternatives to branching (feature flags, keystone interface, branch by abstraction, modularity) are usually better; decide how you will merge before you branch.
+- Experimental branch (read directly 2026-11-28): collects exploratory work not expected to be merged directly into the product; normal habits such as thorough testing may be relaxed; a valuable idea is rebuilt from scratch in production code with the branch as reference; abandoned experiments are tagged (often with an "exp" prefix) and the branch deleted.

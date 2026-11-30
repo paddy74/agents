@@ -1,0 +1,6 @@
+# Anthropic: Claude GitHub App and agent identity (Claude Tag and Claude Code GitHub Actions documentation), plus secondary issue reports
+- Addresses: https://claude.com/docs/claude-tag/concepts/agent-identity ; https://code.claude.com/docs/en/github-actions ; issue trackers (secondary)
+- Publication date: living documentation; searched 2026-11-28.
+- Claims: The Claude GitHub App is shared by every Claude feature that integrates with GitHub. Claude Tag gives Claude its own GitHub identity, the Claude GitHub App, so pull requests it opens from a channel are authored by Claude. Snapshots of the identity page disagree on whether pull requests from direct messages show the user or the app. Secondary reports: Claude Code on the web commits as "Claude Code <noreply@anthropic.com>" by default; local Claude Code uses the user's Git configuration and credentials, and users have requested a distinct bot identity.
+- Summary: The Claude GitHub App gives a separate identity only to Anthropic-hosted features (GitHub Actions, Claude Tag, possibly web sessions); local sessions act as the user.
+- Authority: high for the Claude Tag and GitHub Actions pages; low for the issue reports; not verified for Claude Code on the web pushes.

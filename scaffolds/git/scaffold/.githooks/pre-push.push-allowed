@@ -1,0 +1,31 @@
+#!/bin/sh
+# Push-allowed mode: refuses pushes to main, creation of integration or hotfix branches
+# on the remote, and any push that deletes or rewrites them. The orchestrator may
+# fast-forward an existing integration or hotfix branch.
+# The user pushes the refused cases deliberately with --no-verify. Agents must not.
+
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_oid remote_ref remote_oid; do
+  name=${remote_ref#refs/heads/}
+  case "$remote_ref" in
+    refs/heads/main)
+      echo "pre-push: pushing main is reserved for the user." >&2
+      exit 1
+      ;;
+    refs/heads/dev|refs/heads/integration/*|refs/heads/hotfix/*)
+      if [ "$local_oid" = "$zero" ]; then
+        echo "pre-push: deleting $name is not allowed." >&2
+        exit 1
+      fi
+      if [ "$remote_oid" = "$zero" ]; then
+        echo "pre-push: only the user creates $name." >&2
+        exit 1
+      fi
+      if ! git merge-base --is-ancestor "$remote_oid" "$local_oid" 2>/dev/null; then
+        echo "pre-push: this push rewrites $name. Only fast-forward pushes are allowed." >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
+exit 0

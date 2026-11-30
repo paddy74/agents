@@ -1,0 +1,5 @@
+#!/bin/sh
+# No-push mode: refuses every push. The user pushes deliberately with --no-verify.
+
+echo "pre-push: this repository is in no-push mode. The user pushes with --no-verify." >&2
+exit 1

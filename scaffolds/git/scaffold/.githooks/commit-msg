@@ -1,0 +1,30 @@
+#!/bin/sh
+# Enforces Conventional Commits 1.0.0 on the first line of a commit message.
+
+message_file=$1
+first=$(grep -v '^#' "$message_file" | head -n 1)
+
+case "$first" in
+  "Merge "*|"Revert \""*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+if ! printf '%s\n' "$first" | grep -Eq "^($types)(\([a-z0-9][a-z0-9._/-]*\))?!?: [^ ].*$"; then
+  echo "commit-msg: first line must be '<type>(<scope>): <description>'." >&2
+  echo "  types: $types" >&2
+  echo "  got:   $first" >&2
+  exit 1
+fi
+
+if [ "${#first}" -gt 72 ]; then
+  echo "commit-msg: first line is ${#first} characters; the limit is 72." >&2
+  exit 1
+fi
+
+if printf '%s\n' "$first" | grep -Eq '^[a-z]+(\([^)]*\))?!:' \
+  && ! grep -q '^BREAKING CHANGE: ' "$message_file"; then
+  echo "commit-msg: a breaking change ('!') also needs a 'BREAKING CHANGE: ' footer." >&2
+  exit 1
+fi
+
+exit 0
