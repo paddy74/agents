@@ -1,5 +1,5 @@
 ---
-as_of: 2026-11-23
+as_of: 2026-12-15
 sources:
   mem: https://code.claude.com/docs/en/memory
   bp: https://code.claude.com/docs/en/best-practices
@@ -20,7 +20,7 @@ sources:
 - Include: commands the agent can't guess; style rules that differ from defaults; testing instructions and preferred runners; repo etiquette (branches, PR conventions); project-specific architectural decisions; environment quirks (required env vars); non-obvious gotchas. [bp-write-effective]
 - Exclude: anything derivable from the code; standard language conventions; detailed API docs (link instead); frequently changing info; long explanations or tutorials; file-by-file descriptions; self-evident advice ("write clean code"). [bp-write-effective]
 - `/doctor` (Claude Code) proposes cuts for derivable content (directory layouts, dependency lists, architecture overviews) and keeps pitfalls, rationale and conventions that differ from tool defaults. [mem-too-large]
-- Claude Code warns at startup and in `/status` when a file is over the recommended length, and when files within it add up past a combined limit; each CLAUDE.md, rules file and `@path` import counts separately. [mem-too-large]
+- Claude Code warns at startup and in `/status` when a file is over the recommended length (40,000 characters per file with a 200K context window), and when files within it add up past a combined limit; each CLAUDE.md, rules file and `@path` import counts separately. [mem-too-large]
 
 ## How to write
 - Make every instruction concrete enough to verify ("Use 2-space indentation", not "format code properly"). [mem-write-effective]
@@ -39,11 +39,14 @@ sources:
 - `/*.md` matches only the base directory's top level; `**/*.ts` matches anywhere under it. [mem-path-rules]
 - A sibling worktree's path rules load only when the session starts in that worktree or moves there with `/cd`. [mem-path-rules]
 - Must happen every time with no exceptions → hook; instructions are advisory, hooks are deterministic. [bp-hooks, mem-not-following]
+- A hook on Edit/Write doesn't catch files changed by shell commands such as `sed -i`; a hook that scans the working tree for changed files does. [bp-hooks]
+- To stop shell commands from editing a path too, add a matching `Edit(...)` deny rule next to the hook, e.g. `Edit(./migrations/**)`. [bp-hooks]
 - `@path` imports organize a file but don't reduce context; imported files load with the CLAUDE.md that imports them. [mem-write-effective]
 
 ## Loading
 - Block-level HTML comments are stripped before injection; comments inside code blocks stay. [mem-how-load]
-- CLAUDE.md and CLAUDE.local.md files from the working directory upward are concatenated, root first; subdirectory files load when Claude reads files there. [mem-how-load]
+- CLAUDE.md and CLAUDE.local.md files from the working directory upward are concatenated, highest directory first; subdirectory files load when Claude reads files there. [mem-how-load]
+- The filesystem root is skipped when checking parent directories; for a project started in `/app`, put instructions in `/app/CLAUDE.md`, not `/CLAUDE.md`. [mem-how-load]
 - With the additional-directory CLAUDE.md env var set, extra directories load their CLAUDE.md, `.claude/CLAUDE.md`, `CLAUDE.local.md` and `.claude/rules/*.md` files, except path-scoped rules. [mem-how-load]
 
 ## AGENTS.md
@@ -54,4 +57,4 @@ sources:
 
 ## Compliance
 - CLAUDE.md arrives as a user message after the system prompt; compliance isn't guaranteed for vague or conflicting rules. [mem-not-following]
-- If the file sets commit or PR rules, turn off the built-in ones with `includeGitInstructions` and set `attribution`. [mem-not-following]
+- If the file sets commit or PR rules, turn off the built-in ones with `includeGitInstructions` or change the attribution text with `attribution`. [mem-not-following]

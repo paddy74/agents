@@ -1,5 +1,5 @@
 ---
-as_of: 2026-11-23
+as_of: 2026-12-15
 sources:
   skills: https://code.claude.com/docs/en/skills
   sbp: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
